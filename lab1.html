@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 1 — CNC Shaft Analysis | Shlok Vengurlekar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede7d4;
+      --accent: #c8401a;
+      --accent2: #2a4a7f;
+      --muted: #7a7060;
+      --border: #cfc5ae;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 60px;
+      background: var(--ink);
+      color: var(--paper);
+      flex-shrink: 0;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid #333;
+      border-radius: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .back-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .topbar-divider {
+      width: 1px;
+      height: 20px;
+      background: #333;
+    }
+
+    .lab-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(200, 64, 26, 0.12);
+      padding: 0.3rem 0.8rem;
+      border-radius: 1px;
+    }
+
+    .topbar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--paper);
+    }
+
+    .topbar-meta {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .meta-chip {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    .meta-chip span {
+      color: var(--paper);
+      margin-left: 0.4rem;
+    }
+
+    /* INFO STRIP */
+    .info-strip {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      padding: 0 2rem;
+      height: 42px;
+      background: var(--cream);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .strip-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .strip-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .strip-value {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .strip-dot {
+      width: 3px; height: 3px;
+      background: var(--border);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* TAG PILLS */
+    .strip-tags {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .strip-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 1px;
+    }
+
+    /* PDF VIEWER */
+    .pdf-container {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* FALLBACK MESSAGE */
+    .pdf-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--paper);
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .pdf-fallback p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 400px;
+      line-height: 1.7;
+    }
+
+    /* NAV BETWEEN LABS */
+    .lab-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 44px;
+      background: var(--ink);
+      border-top: 1px solid #222;
+      flex-shrink: 0;
+    }
+
+    .lab-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #555;
+      transition: color 0.2s;
+    }
+
+    .lab-nav-btn:hover { color: var(--paper); }
+
+    .lab-nav-center {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: #444;
+    }
+
+    .lab-nav-btn.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="back-btn">← Portfolio</a>
+      <div class="topbar-divider"></div>
+      <span class="lab-badge">Lab 01</span>
+      <span class="topbar-title">CNC Shaft Statistical Analysis</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="meta-chip">Date <span>06 Mar 2026</span></span>
+      <span class="meta-chip">SRN <span>01FE24BAR002</span></span>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <div class="strip-item">
+      <span class="strip-label">CO</span>
+      <span class="strip-value">CO1</span>
+    </div>
+    <div class="strip-dot"></div>
+    <div class="strip-item">
+      <span class="strip-label">Target</span>
+      <span class="strip-value">50.00 mm shaft diameter (200 cycles)</span>
+    </div>
+    <div class="strip-dot"></div>
+    <div class="strip-item">
+      <span class="strip-label">Key Result</span>
+      <span class="strip-value">Mean Error +0.009 mm · SD 0.022 mm · No Outliers · 100% Capable</span>
+    </div>
+    <div class="strip-dot"></div>
+    <div class="strip-tags">
+      <span class="strip-tag">Mean/Median</span>
+      <span class="strip-tag">IQR</span>
+      <span class="strip-tag">Box Plot</span>
+      <span class="strip-tag">Histogram</span>
+      <span class="strip-tag">Python</span>
+    </div>
+  </div>
+
+  <div class="pdf-container">
+    <iframe 
+      src="01fe24bar002_Lab1.pdf" 
+      type="application/pdf"
+      title="Lab Assessment No. 1 — Shlok Vengurlekar"
+      id="pdfFrame"
+    >
+      <div class="pdf-fallback" style="display:flex;">
+        <p>Your browser cannot display the PDF inline.<br>
+        Please ensure the file <strong>01fe24bar002_Lab1.pdf</strong> is in the same folder as this HTML file.</p>
+      </div>
+    </iframe>
+  </div>
+
+  <div class="lab-nav">
+    <a href="#" class="lab-nav-btn disabled">← Previous</a>
+    <span class="lab-nav-center">1 / 4 Labs</span>
+    <a href="lab2.html" class="lab-nav-btn">Next Lab →</a>
+  </div>
+
+</body>
+</html>

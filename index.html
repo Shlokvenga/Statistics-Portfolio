@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shlok Vengurlekar — Applied Statistics Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede7d4;
+      --accent: #c8401a;
+      --accent2: #2a4a7f;
+      --muted: #7a7060;
+      --border: #cfc5ae;
+      --card-bg: #faf7f1;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 3rem;
+      background: rgba(245, 240, 232, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 4rem 6rem 5rem;
+      position: relative;
+    }
+
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 6vw, 6rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.4s forwards;
+    }
+
+    .hero-name span {
+      color: var(--accent);
+      display: block;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 420px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.6s forwards;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.8s forwards;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .meta-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .meta-value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual {
+      position: relative;
+      width: 380px;
+      height: 480px;
+      opacity: 0;
+      animation: fadeIn 1s 0.5s forwards;
+    }
+
+    .card-stack {
+      position: absolute;
+      inset: 0;
+    }
+
+    .stat-card {
+      position: absolute;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.5rem;
+      box-shadow: 4px 6px 24px rgba(0,0,0,0.08);
+    }
+
+    .stat-card:nth-child(1) {
+      top: 0; left: 20px;
+      width: 260px;
+      transform: rotate(-2deg);
+      animation: floatA 6s ease-in-out infinite;
+    }
+
+    .stat-card:nth-child(2) {
+      top: 120px; left: 80px;
+      width: 240px;
+      transform: rotate(1.5deg);
+      animation: floatB 7s ease-in-out infinite;
+      background: var(--accent2);
+      color: white;
+      border-color: transparent;
+    }
+
+    .stat-card:nth-child(3) {
+      bottom: 40px; left: 10px;
+      width: 280px;
+      transform: rotate(-1deg);
+      animation: floatA 5.5s ease-in-out 1s infinite;
+    }
+
+    .card-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      opacity: 0.65;
+    }
+
+    .stat-card:nth-child(2) .card-value { color: #fff; }
+    .stat-card:nth-child(2) .card-label { color: rgba(255,255,255,0.7); }
+    .stat-card:nth-child(2) .card-sub { color: rgba(255,255,255,0.65); }
+
+    /* BIG BACKGROUND TEXT */
+    .hero-bg-text {
+      position: absolute;
+      font-family: 'Playfair Display', serif;
+      font-size: 22vw;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      right: -5%;
+      bottom: -10%;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 7rem 5rem;
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .section-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 700;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: 1rem;
+    }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text strong { color: var(--ink); }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .about-stat {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 1.8rem 1.5rem;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .about-stat:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    .about-stat::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--accent);
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* COURSES */
+    .courses-section {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .courses-section .section-title { color: var(--paper); }
+    .courses-section .section-num { color: var(--accent); }
+    .courses-section .section-line { background: #333; }
+
+    .course-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .course-detail {
+      border-top: 1px solid #333;
+      padding-top: 1.5rem;
+    }
+
+    .detail-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 0.6rem;
+    }
+
+    .detail-value {
+      font-size: 1rem;
+      color: var(--paper);
+    }
+
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: #222;
+      border: 1px solid #222;
+    }
+
+    .unit-card {
+      background: #111;
+      padding: 1.8rem 1.5rem;
+      transition: background 0.2s;
+      cursor: default;
+    }
+
+    .unit-card:hover { background: #1a1a1a; }
+
+    .unit-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .unit-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--paper);
+      margin-bottom: 0.8rem;
+      line-height: 1.3;
+    }
+
+    .unit-topics {
+      font-size: 0.78rem;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    /* LABS */
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+
+    .lab-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .lab-card::after {
+      content: '→';
+      position: absolute;
+      bottom: 2rem;
+      right: 2rem;
+      font-size: 1.5rem;
+      color: var(--border);
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .lab-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+    }
+
+    .lab-card:hover::after {
+      color: var(--accent);
+      transform: translate(3px, -3px);
+    }
+
+    .lab-card-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .lab-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .lab-card-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+      max-width: 380px;
+    }
+
+    .lab-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .lab-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 1px;
+    }
+
+    .lab-card:nth-child(1) { border-top: 3px solid var(--accent); }
+    .lab-card:nth-child(2) { border-top: 3px solid var(--accent2); }
+    .lab-card:nth-child(3) { border-top: 3px solid #2a7a4a; }
+    .lab-card:nth-child(4) { border-top: 3px solid #7a2a5a; }
+
+    /* FOOTER */
+    footer {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 4rem 5rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 3rem;
+    }
+
+    .footer-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    .footer-right {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: #555;
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes floatA {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(-2deg) translateY(-8px); }
+    }
+
+    @keyframes floatB {
+      0%, 100% { transform: rotate(1.5deg) translateY(0); }
+      50% { transform: rotate(1.5deg) translateY(-6px); }
+    }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 5rem 2rem 4rem; }
+      section { padding: 5rem 2rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .course-info { grid-template-columns: 1fr 1fr; }
+      .units-grid { grid-template-columns: 1fr 1fr; }
+      .labs-grid { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr; }
+      .footer-right { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">SV // Portfolio</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#course">Course</a></li>
+      <li><a href="#labs">Labs</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-tag">// KLE Technological University — IV Semester</p>
+      <h1 class="hero-name">
+        Shlok<br>
+        <span>Vengurlekar</span>
+      </h1>
+      <p class="hero-desc">
+        Automation &amp; Robotics student applying statistical analysis, probabilistic modeling, and data-driven inference to real-world engineering systems.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-item">
+          <span class="meta-label">SRN</span>
+          <span class="meta-value">01FE24BAR002</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Course</span>
+          <span class="meta-value">25EMAB218</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Year</span>
+          <span class="meta-value">2025–26</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-visual">
+        <div class="card-stack">
+          <div class="stat-card">
+            <div class="card-label">Mean Error — Lab 1</div>
+            <div class="card-value">0.009</div>
+            <div class="card-sub">mm — CNC shaft precision</div>
+          </div>
+          <div class="stat-card">
+            <div class="card-label">Bayesian Reliability</div>
+            <div class="card-value">43.4%</div>
+            <div class="card-sub">P(Failure | Warning)</div>
+          </div>
+          <div class="stat-card">
+            <div class="card-label">Correlation Coefficient</div>
+            <div class="card-value">0.998</div>
+            <div class="card-sub">Torque ↔ Vibration</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bg-text">σ</div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title">About</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I am a <strong>IV Semester B.Tech student</strong> in Automation &amp; Robotics at KLE Technological University, Hubballi. My coursework in <strong>Applied Statistics (25EMAB218)</strong> has equipped me with tools to extract meaning from process data, model uncertainty, and make data-driven engineering decisions.</p>
+        <p>Through four laboratory assessments, I have hands-on experience applying statistical methods — from descriptive analysis of CNC machining data, Bayesian inference for maintenance systems, probability distributions for quality control, to full statistical inference frameworks for automated manufacturing validation.</p>
+        <p>These labs bridge theory and application, connecting mathematical concepts to real engineering decision-making in robotics and automated production environments.</p>
+      </div>
+      <div class="about-stats reveal">
+        <div class="about-stat">
+          <div class="stat-num">4</div>
+          <div class="stat-desc">Lab Assessments Completed</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">5</div>
+          <div class="stat-desc">Course Outcomes Addressed</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">30</div>
+          <div class="stat-desc">Theory Contact Hours</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">24</div>
+          <div class="stat-desc">Lab Contact Hours</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSE -->
+  <section id="course" class="courses-section">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Course Overview</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="course-info reveal">
+      <div class="course-detail">
+        <div class="detail-label">Course Title</div>
+        <div class="detail-value">Applied Statistics</div>
+      </div>
+      <div class="course-detail">
+        <div class="detail-label">Department</div>
+        <div class="detail-value">Mathematics — KLE Tech</div>
+      </div>
+      <div class="course-detail">
+        <div class="detail-label">Assessment Structure</div>
+        <div class="detail-value">ISA-1 / ISA-2 / Lab / ESA</div>
+      </div>
+    </div>
+    <div class="units-grid reveal">
+      <div class="unit-card">
+        <div class="unit-num">// Chapter 01</div>
+        <div class="unit-title">Data Characterization in Automation</div>
+        <div class="unit-topics">Central tendency · Dispersion · Outliers · IQR · Histograms · Box plots</div>
+      </div>
+      <div class="unit-card">
+        <div class="unit-num">// Chapter 02</div>
+        <div class="unit-title">Probabilistic Modeling of Uncertainty</div>
+        <div class="unit-topics">Probability theory · Conditional probability · Bayes' theorem · Random variables</div>
+      </div>
+      <div class="unit-card">
+        <div class="unit-num">// Chapter 03</div>
+        <div class="unit-title">Statistical Distribution Models</div>
+        <div class="unit-topics">Binomial · Poisson · Normal · Z-scores · CLT · Covariance · Correlation</div>
+      </div>
+      <div class="unit-card">
+        <div class="unit-num">// Chapter 04</div>
+        <div class="unit-title">Statistical Inference for Decision-Making</div>
+        <div class="unit-topics">Confidence intervals · Hypothesis testing · Type I/II errors · Sample size</div>
+      </div>
+      <div class="unit-card">
+        <div class="unit-num">// Chapter 05</div>
+        <div class="unit-title">Data Relationship Modeling</div>
+        <div class="unit-topics">Correlation · Simple regression · Multiple regression · Logistic regression · ANOVA</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABS -->
+  <section id="labs">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Lab Assessments</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="labs-grid">
+
+      <a href="lab1.html" class="lab-card reveal">
+        <div class="lab-card-num">// Lab Assessment 01 — 06 Mar 2026</div>
+        <div class="lab-card-title">CNC Shaft Statistical Analysis</div>
+        <div class="lab-card-desc">Statistical analysis of 200-cycle CNC milling data for a precision shaft (target: 50.00 mm). Evaluated accuracy, repeatability, outlier detection and process capability using descriptive statistics and Python.</div>
+        <div class="lab-tags">
+          <span class="lab-tag">Descriptive Stats</span>
+          <span class="lab-tag">IQR / Outliers</span>
+          <span class="lab-tag">Histogram</span>
+          <span class="lab-tag">Box Plot</span>
+          <span class="lab-tag">Python</span>
+        </div>
+      </a>
+
+      <a href="lab2.html" class="lab-card reveal">
+        <div class="lab-card-num">// Lab Assessment 02 — 17 Apr 2026</div>
+        <div class="lab-card-title">Bayesian Gripper Failure Analysis</div>
+        <div class="lab-card-desc">Applied Bayes' theorem to evaluate a robotic gripper monitoring system. Computed probability of actual failure given a warning signal, revealing the impact of low failure rates on false alarm dominance.</div>
+        <div class="lab-tags">
+          <span class="lab-tag">Bayes' Theorem</span>
+          <span class="lab-tag">Conditional Probability</span>
+          <span class="lab-tag">Total Probability</span>
+          <span class="lab-tag">Simulation</span>
+        </div>
+      </a>
+
+      <a href="lab3.html" class="lab-card reveal">
+        <div class="lab-card-num">// Lab Assessment 03</div>
+        <div class="lab-card-title">PCB Production Distribution Models</div>
+        <div class="lab-card-desc">Modeled an automated PCB assembly line using Binomial, Poisson, Normal distributions and CLT. Performed correlation analysis between assembly torque and vibration levels for predictive maintenance.</div>
+        <div class="lab-tags">
+          <span class="lab-tag">Binomial</span>
+          <span class="lab-tag">Poisson</span>
+          <span class="lab-tag">Normal Distribution</span>
+          <span class="lab-tag">CLT</span>
+          <span class="lab-tag">Correlation</span>
+        </div>
+      </a>
+
+      <a href="lab4.html" class="lab-card reveal">
+        <div class="lab-card-num">// Lab Assessment 04</div>
+        <div class="lab-card-title">Statistical Inference for Manufacturing</div>
+        <div class="lab-card-desc">Applied full inference framework — confidence intervals, t-tests, z-tests, power analysis, and sample size determination — to three distinct manufacturing datasets including welding stations, filling systems, and CNC boring.</div>
+        <div class="lab-tags">
+          <span class="lab-tag">t-test / z-test</span>
+          <span class="lab-tag">Confidence Intervals</span>
+          <span class="lab-tag">Hypothesis Testing</span>
+          <span class="lab-tag">Power Analysis</span>
+          <span class="lab-tag">Python</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-name">Shlok Vengurlekar</div>
+      <div class="footer-sub">Applied Statistics · 25EMAB218 · KLE Technological University</div>
+    </div>
+    <div class="footer-right">
+      01FE24BAR002<br>
+      IV Semester · 2025–26<br>
+      Dept. of Mathematics
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
